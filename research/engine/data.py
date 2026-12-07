@@ -38,7 +38,22 @@ def load_v2(path=None, extra_tlt=True):
                cash_idx=D.cash.values, fx=D.fx.values, synth=D.synthetic.values.astype(bool), mode='v2')
     if extra_tlt:
         _attach_tlt(m)
+    _attach_ext(m)
     return m
+
+
+EXT = ('SPY', 'SSO', 'UPRO', 'SHY', 'IEF', 'XLU', 'XLP', 'XLV')
+
+
+def _attach_ext(m):
+    """2단계 종목 자유화용 추가 자산(rawdata/step2/assets_ext.csv — build_assets_ext.py 로 생성)."""
+    p = os.path.join(RAW, 'step2', 'assets_ext.csv')
+    if not os.path.exists(p): return
+    E = pd.read_csv(p)
+    assert list(E.date) == list(m.dates)
+    for t in EXT:
+        m.px[t] = E[t + '_px'].values.astype(float); m.div[t] = E[t + '_div'].values.astype(float)
+        m.extra[t + '_syn'] = E[t + '_syn'].values.astype(bool)
 
 
 def _attach_tlt(m):

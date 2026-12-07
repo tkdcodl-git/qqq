@@ -102,9 +102,11 @@ def cfg_is(**kw):
     return Config(start=IS_START, end=IS_END, **kw)
 
 
-def evaluate(ctx, w, defense=None, extra=(), band=0.0, periodic=None, start=IS_START, end=IS_END):
-    cfg = Config(start=start, end=end, band=band, periodic=periodic)
-    res = run(ctx.m, w, cfg, defense=defense, extra_assets=extra)
+def evaluate(ctx, w, defense=None, extra=(), band=0.0, periodic=None, start=IS_START, end=IS_END, offense=None, floor=None):
+    """floor: (자산, 비율) — 기본 ('SCHD', 0.10)"""
+    fa, ff = floor or ('SCHD', 0.10)
+    cfg = Config(start=start, end=end, band=band, periodic=periodic, floor_asset=fa, schd_floor=ff)
+    res = run(ctx.m, w, cfg, defense=defense, extra_assets=extra, offense=offense)
     s = summarize(res)
     s['res'] = res
     return s

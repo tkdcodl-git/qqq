@@ -32,7 +32,8 @@ class Config:
     exempt: float = 2_500_000.0
     rate: float = 0.22
     fx_fallback: float = 1380.0
-    schd_floor: float = 0.10
+    schd_floor: float = 0.10          # 바닥(팔지 않는 자산) 비율
+    floor_asset: str = 'SCHD'         # 바닥 자산 (2단계 종목 자유화: QQQ·SPY·GLD … 또는 비율 0 으로 없앰)
     band: float = 0.0
     periodic: str = None
     bms: tuple = ('QQQ', 'TQQQ')
@@ -73,15 +74,20 @@ def _days_between(d0, d1):
     return (b - a).days
 
 
-def run(mkt, w, cfg=None, defense=None, extra_assets=()):
-    """w: 길이 n 배열(래더 안 TQQQ 비중). defense: {자산: 상수 또는 길이 n 배열} (방어 몫 안의 비율, 합 1).
-    extra_assets: 방어 구성에 쓰는 추가 자산 (예: 'TLT', 'SCHDL'=래더용 SCHD)"""
+def run(mkt, w, cfg=None, defense=None, extra_assets=(), offense=None):
+    """w: 길이 n 배열(래더 안 공격 비중). defense: {자산: 상수 또는 길이 n 배열} (방어 몫 안의 비율, 합 1).
+    offense: 공격 몫 구성 {자산: 비율} (기본 TQQQ 100%). 바닥 자산은 cfg.floor_asset (내부 이름 '_FLOOR').
+    래더 자산 이름은 시장 데이터 이름 그대로(SCHD 를 래더에 쓰면 바닥과 별도 보유). 'SCHDL' 은 'SCHD' 별칭.
+    extra_assets: 추가 자산 (예: 'TLT')"""
     cfg = cfg or Config()
     defense = defense or {'GLD': 0.7, 'SGOV': 0.3}
-    A = ['TQQQ', 'GLD', 'SGOV', 'SCHD'] + [a for a in extra_assets if a not in ('TQQQ', 'GLD', 'SGOV', 'SCHD')]
-    for a in defense:
+    offense = offense or {'TQQQ': 1.0}
+    A = ['TQQQ', 'GLD', 'SGOV', '_FLOOR'] + [a for a in extra_assets if a not in ('TQQQ', 'GLD', 'SGOV')]
+    for a in list(offense) + list(defense):
         if a not in A: A.append(a)
-    NA = len(A); iT, iS = A.index('TQQQ'), A.index('SCHD'); iC = A.index('SGOV')
+    NA = len(A); iS = A.index('_FLOOR'); iC = A.index('SGOV')
+    if mkt.mode == 'app':
+        assert cfg.floor_asset == 'SCHD', '앱 호환 모드는 바닥 SCHD 만'
     dates = mkt.dates; n = len(dates)
     i0 = next(i for i, d in enumerate(dates) if d >= cfg.start)
     i1 = n - 1 if cfg.end is None else max(i for i, d in enumerate(dates) if d <= cfg.end)
@@ -89,9 +95,11 @@ def run(mkt, w, cfg=None, defense=None, extra_assets=()):
 
     def pxcol(a):
         if a == 'SGOV': return None
-        return mkt.px['SCHD' if a == 'SCHDL' else a]
+        return mkt.px[_src(a, cfg)]
     PX = [pxcol(a) for a in A]
-    DV = [None if a == 'SGOV' else mkt.div.get('SCHD' if a == 'SCHDL' else a) for a in A]
+    DV = [None if a == 'SGOV' else mkt.div.get(_src(a, cfg)) for a in A]
+    offw = {a: (np.full(n, float(v)) if np.isscalar(v) else np.asarray(v, float)) for a, v in offense.items()}
+    off_idx = [(A.index(a), arr) for a, arr in offw.items()]
     defw = {a: (np.full(n, float(v)) if np.isscalar(v) else np.asarray(v, float)) for a, v in defense.items()}
     def_idx = [(A.index(a), arr) for a, arr in defw.items()]
     fee = cfg.fee; SF = cfg.schd_floor
@@ -110,7 +118,8 @@ def run(mkt, w, cfg=None, defense=None, extra_assets=()):
 
     def ladder_tl(i):
         wi = float(w[i]); d = 1.0 - wi
-        tl = [0.0] * NA; tl[iT] = wi
+        tl = [0.0] * NA
+        for k, arr in off_idx: tl[k] += wi * float(arr[i])
         for k, arr in def_idx: tl[k] += d * float(arr[i])
         return tl
 
@@ -248,6 +257,12 @@ def run(mkt, w, cfg=None, defense=None, extra_assets=()):
                  rebals=rebals, hv=st['hv'], tax=st['tax'], traded=st['traded'], w=np.asarray(w[i0:i1 + 1], float))
     res.bm = _benchmarks(mkt, cfg, i0, i1)
     return res
+
+
+def _src(a, cfg):
+    if a == '_FLOOR': return cfg.floor_asset
+    if a == 'SCHDL': return 'SCHD'
+    return a
 
 
 def _per_key(d, per):
