@@ -37,6 +37,10 @@ vm.runInContext(`
   SERIES = computeSeries(RAW_MD, DEFAULT_STRAT.params, DEFAULT_STRAT.ex);
 `, ctx);
 const SER = vm.runInContext('SERIES', ctx);
+if (opt.dumpMd) {   // 검증용: 앱이 실제로 쓰는 시장데이터(정제·합성·현금 부착 후)를 CSV 로
+  const M = vm.runInContext('RAW_MD', ctx), f = v => (v == null || (typeof v === 'number' && isNaN(v))) ? '' : String(v);
+  fs.writeFileSync(opt.dumpMd, 'date,qqq,qld,tqqq,schd,gold,fx,cash,synthetic\n' + M.map(r => [r.date, r.qqq, r.qld, r.tqqq, r.schd, r.gold, r.fx, r.cash, r.synth ? 'true' : 'false'].map(f).join(',')).join('\n') + '\n');
+}
 // initBtDefaults(): 시작 = SERIES[200].date, 종료 = 마지막
 el.bt_start = { value: opt.start || SER[Math.min(200, SER.length - 1)].date };
 el.bt_end = { value: opt.end || SER[SER.length - 1].date };
