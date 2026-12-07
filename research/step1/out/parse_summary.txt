@@ -1,0 +1,20 @@
+ticker      first       last  rows  nan_close_dropped  divs  capg  splits  ev_not_on_tradingday               tz  max_abs_ret
+   BIL 2007-05-30 2026-12-04  4912                  0   129     0       1                     0 America/New_York       0.0045
+   DVY 2003-11-07 2026-12-04  5805                  0    92     0       0                     0 America/New_York       0.1143
+  GC_F 2000-08-30 2026-12-06  6593                 83     0     0       0                     0 America/New_York       0.1078
+   GLD 2004-11-18 2026-12-04  5546                  0     0     0       0                     0 America/New_York       0.1129
+   IEF 2002-07-30 2026-12-04  6128                  0   292     0       0                     0 America/New_York       0.0343
+ KRW_X 2003-12-01 2026-12-07  5970                 36     0     0       0                     0    Europe/London       0.0962
+   QLD 2006-06-21 2026-12-04  5147                  0    33     0       6                     0 America/New_York       0.2459
+   QQQ 1999-03-10 2026-12-04  6979                  0    90     0       1                     0 America/New_York       0.1684
+  SCHD 2011-10-20 2026-12-04  3803                  0    60     0       1                     0 America/New_York       0.0995
+   SDY 2005-11-15 2026-12-04  5296                  0    83     0       0                     0 America/New_York       0.1126
+  SGOV 2020-06-01 2026-12-04  1638                  0    76     0       0                     0 America/New_York       0.0042
+   TLT 2002-07-30 2026-12-04  6128                  0   290     0       0                     0 America/New_York       0.0752
+  TQQQ 2010-02-11 2026-12-04  4230                  0    22     0       8                     0 America/New_York       0.3524
+ VDIGX 1992-05-15 2026-12-04  8700                  0   101     0       0                     0 America/New_York       0.1334
+ VEIPX 1988-03-21 2026-12-04  9751                  0   155     0       0                     0 America/New_York       0.1149
+   VIG 2006-05-02 2026-12-04  5182                  0    82     0       0                     0 America/New_York       0.1066
+ VUSTX 1986-05-19 2026-12-04 10216                  0   504     0       0                     0 America/New_York       0.0776
+  _IRX 1970-01-02 2026-12-04 14252                102     0     0       0                     0  America/Chicago      12.1429
+  _NDX 1985-10-01 2026-12-04 10375                  0     0     0       0                     0 America/New_York       0.1877

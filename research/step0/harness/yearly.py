@@ -1,5 +1,5 @@
 import sys, json, numpy as np, pandas as pd
-sys.path.insert(0,'.')
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from metrics import analyze
 o=analyze(sys.argv[1]); m=o['전략']
 nav=pd.Series(m['nav'],index=m['dates']); q=pd.Series(o['QQQ']['nav'],index=m['dates']); t=pd.Series(o['TQQQ']['nav'],index=m['dates'])

@@ -15,7 +15,8 @@ function csv(f) {
 const md = opt.mdFile ? csvAbs(opt.mdFile) : csv('market_data_full_synth.csv');
 const gold = new Map(opt.noGold ? [] : csv(opt.goldFile).map(r => [r.date, +r.gold]));
 const rows = md.map(r => ({ date: r.date, qqq: +r.qqq, qld: +r.qld, tqqq: +r.tqqq, schd: +r.schd,
-  gold: gold.has(r.date) ? gold.get(r.date) : null, synthetic: r.synthetic === 'true' }));
+  gold: r.gold != null && r.gold !== '' ? +r.gold : (gold.has(r.date) ? gold.get(r.date) : null), synthetic: r.synthetic === 'true',
+  ...(r.fx != null && r.fx !== '' ? { fx: +r.fx } : {}), ...(r.cash != null && r.cash !== '' ? { cash: +r.cash } : {}) }));   // 새 데이터셋: gold·fx·cash 열이 있으면 그대로
 
 // DOM 스텁: 백테스트 탭 입력칸 + 전략 샌드박스 입력칸
 const P = {};
